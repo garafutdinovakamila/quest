@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>English Quest — с финальным поздравлением</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #1a2a3a 0%, #0f1a24 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .app {
+            max-width: 800px;
+            width: 100%;
+            background: #fef9f0;
+            border-radius: 48px;
+            overflow: hidden;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.3);
+            position: relative;
+        }
+        .header {
+            background: #fff6ea;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #ffe0b5;
+            flex-wrap: wrap;
+        }
+        .title h2 { color: #2b4f3b; font-size: 24px; }
+        .badge {
+            background: #2b4f3b;
+            padding: 8px 18px;
+            border-radius: 50px;
+            color: white;
+            text-align: center;
+        }
+        .progress-area {
+            padding: 12px 24px;
+            background: #fef9f0;
+            border-bottom: 1px solid #f0e5d2;
+        }
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #8b6d44;
+            margin-bottom: 6px;
+        }
+        .progress-bar {
+            background: #e5d5bf;
+            border-radius: 30px;
+            height: 10px;
+        }
+        .progress-fill {
+            background: #ffb347;
+            width: 0%;
+            height: 10px;
+            border-radius: 30px;
+            transition: width 0.2s;
+        }
+        .theory-container {
+            background: #fff2e0;
+            margin: 16px 24px 0 24px;
+            border-radius: 36px;
+            border-left: 6px solid #ffb347;
+            overflow: hidden;
+        }
+        .theory-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 18px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #2b4f3b;
+        }
+        .theory-content {
+            padding: 0 18px 12px 18px;
+            font-size: 14px;
+            line-height: 1.5;
+            color: #5a4a32;
+        }
+        .theory-content.hidden { display: none; }
+        .level-nav {
+            display: flex;
+            gap: 12px;
+            padding: 20px 24px 0 24px;
+            background: #fef9f0;
+        }
+        .level-btn {
+            flex: 1;
+            padding: 12px 0;
+            border-radius: 60px;
+            border: none;
+            background: #ece0cf;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .level-btn.active { background: #ffb347; color: white; }
+        .level-btn.locked { background: #cdc2b0; color: #94876e; cursor: not-allowed; opacity: 0.6; }
+        .content { padding: 20px 24px; }
+        .level-page { display: none; }
+        .level-page.active-page { display: block; }
+        .question-card {
+            background: white;
+            border-radius: 40px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .question-text { font-size: 20px; font-weight: 700; margin-bottom: 16px; }
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option {
+            background: #f3f0ea;
+            padding: 12px 16px;
+            border-radius: 60px;
+            border: 1px solid #e2d5c2;
+            cursor: pointer;
+            text-align: center;
+        }
+        .option.disabled { pointer-events: none; opacity: 0.6; }
+        .option.correct-highlight { background: #b9e0c5; border-color: #2b6e4e; }
+        .feedback {
+            margin-top: 12px;
+            padding: 8px;
+            border-radius: 60px;
+            text-align: center;
+            font-weight: bold;
+        }
+        .feedback.correct { background: #2b6e4e; color: white; }
+        .feedback.wrong { background: #c95a3a; color: white; }
+        .next-btn {
+            background: #2b6e4e;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 60px;
+            font-weight: bold;
+            margin: 16px auto 0 auto;
+            display: block;
+            cursor: pointer;
+        }
+        .reset-btn {
+            background: none;
+            border: 1px solid #ad8e62;
+            color: #ad8e62;
+            padding: 6px 16px;
+            border-radius: 60px;
+            margin-top: 12px;
+            cursor: pointer;
+        }
+        footer {
+            text-align: center;
+            font-size: 10px;
+            padding: 14px;
+            color: #c9b28b;
+            border-top: 1px solid #f4e5d2;
+        }
+        /* WIN-экран */
+        .win-overlay {
+            text-align: center;
+            background: linear-gradient(135deg, #2b6e4e, #ffb347);
+            margin: 20px 24px;
+            border-radius: 60px;
+            padding: 40px 20px;
+            animation: bounce 0.5s ease;
+        }
+        .win-overlay h2 {
+            font-size: 48px;
+            margin-bottom: 16px;
+            color: white;
+        }
+        .win-overlay p {
+            font-size: 20px;
+            color: #fff6ea;
+            margin-bottom: 20px;
+        }
+        .confetti {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+        .star {
+            position: absolute;
+            font-size: 24px;
+            pointer-events: none;
+            animation: fall 1s ease forwards;
+        }
+        @keyframes bounce {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes fall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <div class="header">
+        <div class="title"><h2>📘 English Quest</h2></div>
+        <div class="badge">
+            <div id="levelLabel">Уровень 1</div>
+            <div id="pointsLabel">⭐ 0 очков</div>
+        </div>
+    </div>
+    <div class="progress-area">
+        <div class="progress-label"><span>📈 Прогресс на уровне</span><span id="progressValue">0 / 100</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <div class="theory-container">
+        <div class="theory-header" id="theoryHeader">
+            <span>📘 Теория к уровню</span>
+            <span id="toggleIcon">▲</span>
+        </div>
+        <div class="theory-content" id="theoryContent">
+            🔤 Базовые слова и приветствия...
+        </div>
+    </div>
+
+    <div class="level-nav" id="levelNav"></div>
+    <div class="content" id="contentArea"></div>
+    <div style="text-align: center;" id="nextButtonArea"></div>
+    <div style="text-align: center; padding-bottom: 20px;">
+        <button class="reset-btn" id="resetBtn">⟳ Сбросить прогресс</button>
+    </div>
+    <footer>✅ +10 баллов за правильный ответ. После 3 уровней — поздравление!</footer>
+</div>
+
+<script>
+    // ==================== ВОПРОСЫ (10 на уровень) ====================
+    const QUESTIONS = {
+        1: [
+            { q: "Как переводится 'Cat'?", opts: ["Собака", "Кошка", "Мышь", "Лошадь"], correct: "Кошка" },
+            { q: "Как сказать 'Привет' по-английски?", opts: ["Goodbye", "Hello", "Morning", "Night"], correct: "Hello" },
+            { q: "Что значит 'Dog'?", opts: ["Кошка", "Кролик", "Собака", "Птица"], correct: "Собака" },
+            { q: "Перевод 'Солнце'?", opts: ["Moon", "Star", "Sun", "Sky"], correct: "Sun" },
+            { q: "Как будет 'Книга'?", opts: ["Pen", "Book", "Table", "Chair"], correct: "Book" },
+            { q: "Что означает 'Happy'?", opts: ["Грустный", "Счастливый", "Злой", "Уставший"], correct: "Счастливый" },
+            { q: "Как сказать 'Мама'?", opts: ["Dad", "Brother", "Mother", "Sister"], correct: "Mother" },
+            { q: "Переведи 'Big'", opts: ["Маленький", "Большой", "Быстрый", "Медленный"], correct: "Большой" },
+            { q: "Что такое 'Car'?", opts: ["Поезд", "Самолёт", "Машина", "Велосипед"], correct: "Машина" },
+            { q: "Как будет 'Дом'?", opts: ["House", "School", "Garden", "Flat"], correct: "House" }
+        ],
+        2: [
+            { q: "Past Simple от 'go'?", opts: ["Went", "Gone", "Goed", "Going"], correct: "Went" },
+            { q: "Как переводится 'Beautiful'?", opts: ["Красивый", "Большой", "Маленький", "Страшный"], correct: "Красивый" },
+            { q: "Present Continuous: She ____ (read) a book.", opts: ["is reading", "are reading", "am reading", "read"], correct: "is reading" },
+            { q: "Синоним к 'Happy'", opts: ["Sad", "Joyful", "Angry", "Tired"], correct: "Joyful" },
+            { q: "Как сказать 'Я люблю английский'?", opts: ["I hate English", "I love English", "I like English", "I study English"], correct: "I love English" },
+            { q: "Что означает 'Fast'?", opts: ["Медленный", "Быстрый", "Громкий", "Тихий"], correct: "Быстрый" },
+            { q: "Как перевести 'Interesting'?", opts: ["Скучный", "Интересный", "Трудный", "Лёгкий"], correct: "Интересный" },
+            { q: "He ___ to school every day", opts: ["go", "goes", "going", "went"], correct: "goes" },
+            { q: "Что значит 'Difficult'?", opts: ["Лёгкий", "Сложный", "Быстрый", "Медленный"], correct: "Сложный" },
+            { q: "Как будет 'Вчера'?", opts: ["Tomorrow", "Today", "Yesterday", "Night"], correct: "Yesterday" }
+        ],
+        3: [
+            { q: "Фразовый глагол 'look after' означает:", opts: ["Искать", "Заботиться", "Смотреть на", "Быть похожим"], correct: "Заботиться" },
+            { q: "Что такое 'However'?", opts: ["Однако", "Поэтому", "Также", "Кроме того"], correct: "Однако" },
+            { q: "Синоним к 'Difficult'?", opts: ["Easy", "Hard", "Simple", "Light"], correct: "Hard" },
+            { q: "Переведи 'Achievement'", opts: ["Достижение", "Провал", "Экзамен", "Урок"], correct: "Достижение" },
+            { q: "Какое предложение верное?", opts: ["He go to school", "He goes to school", "He going to school", "He gone to school"], correct: "He goes to school" },
+            { q: "Что означает 'Confident'?", opts: ["Застенчивый", "Уверенный", "Грустный", "Злой"], correct: "Уверенный" },
+            { q: "Переведи 'Responsibility'", opts: ["Ответственность", "Возможность", "Свобода", "Право"], correct: "Ответственность" },
+            { q: "Что такое 'Eventually'?", opts: ["В конце концов", "Возможно", "Немедленно", "Никогда"], correct: "В конце концов" },
+            { q: "Синоним к 'Quickly'", opts: ["Slowly", "Fast", "Loudly", "Quietly"], correct: "Fast" },
+            { q: "Как сказать 'Несмотря на'?", opts: ["Because of", "Despite", "Therefore", "However"], correct: "Despite" }
+        ]
+    };
+
+    const THEORY = {
+        1: "🔤 Базовые слова и приветствия\nCat — кошка, Dog — собака, Hello — привет.\nПример: 'I have a cat.'",
+        2: "⏳ Past Simple и Present Continuous\nНеправильные глаголы: go → went.\nShe is reading a book.",
+        3: "📚 Фразовые глаголы и связки\nLook after — заботиться.\nHowever — однако."
+    };
+
+    let user = {
+        accessibleLevel: 1,
+        totalPoints: 0,
+        levelCorrect: { 1: [], 2: [], 3: [] }
+    };
+    let currentDisplayLevel = 1;
+    let gameFinished = false;
+
+    // DOM
+    const levelNav = document.getElementById('levelNav');
+    const contentArea = document.getElementById('contentArea');
+    const levelLabel = document.getElementById('levelLabel');
+    const pointsLabel = document.getElementById('pointsLabel');
+    const progressValue = document.getElementById('progressValue');
+    const progressFill = document.getElementById('progressFill');
+    const nextButtonArea = document.getElementById('nextButtonArea');
+    const resetBtn = document.getElementById('resetBtn');
+    const theoryContent = document.getElementById('theoryContent');
+    const theoryHeader = document.getElementById('theoryHeader');
+    let theoryHidden = false;
+
+    function updateTheory() {
+        theoryContent.innerText = THEORY[currentDisplayLevel] || "Изучай слова!";
+    }
+    function toggleTheory() {
+        theoryHidden = !theoryHidden;
+        if (theoryHidden) {
+            theoryContent.classList.add('hidden');
+            document.getElementById('toggleIcon').innerText = '▼';
+        } else {
+            theoryContent.classList.remove('hidden');
+            document.getElementById('toggleIcon').innerText = '▲';
+        }
+    }
+    function saveData() { localStorage.setItem('engQuestWin', JSON.stringify(user)); }
+    function loadData() {
+        const saved = localStorage.getItem('engQuestWin');
+        if (saved) { try { user = JSON.parse(saved); } catch(e) {} }
+        if (user.levelCorrect[1].length === 10 && user.accessibleLevel < 2) user.accessibleLevel = 2;
+        if (user.levelCorrect[2].length === 10 && user.accessibleLevel < 3) user.accessibleLevel = 3;
+        saveData();
+    }
+
+    function showWinCelebration() {
+        if (gameFinished) return;
+        gameFinished = true;
+        const winDiv = document.createElement('div');
+        winDiv.className = 'win-overlay';
+        winDiv.innerHTML = `<h2>🏆 УРА! 🏆</h2><p>Вы прошли игру!</p><p>✨ Выучили 30 английских слов и фраз ✨</p>`;
+        const container = document.querySelector('.app');
+        container.insertBefore(winDiv, document.querySelector('.level-nav'));
+        for (let i = 0; i < 100; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.innerText = ['⭐', '🌟', '✨', '🎉', '🏆'][Math.floor(Math.random()*5)];
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = '-20px';
+            star.style.position = 'fixed';
+            star.style.fontSize = (20 + Math.random() * 30) + 'px';
+            star.style.animationDelay = Math.random() * 0.5 + 's';
+            document.body.appendChild(star);
+            setTimeout(() => star.remove(), 1000);
+        }
+        winDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => {
+            winDiv.style.background = 'linear-gradient(135deg, #ffb347, #ff8c00)';
+        }, 300);
+    }
+
+    function checkGameComplete() {
+        if (user.levelCorrect[1].length === 10 && user.levelCorrect[2].length === 10 && user.levelCorrect[3].length === 10) {
+            showWinCelebration();
+        }
+    }
+
+    function awardPoints(level, qIndex) {
+        if (user.levelCorrect[level].includes(qIndex)) return false;
+        user.levelCorrect[level].push(qIndex);
+        user.totalPoints += 10;
+        if (level === 1 && user.levelCorrect[1].length === 10 && user.accessibleLevel < 2) user.accessibleLevel = 2;
+        if (level === 2 && user.levelCorrect[2].length === 10 && user.accessibleLevel < 3) user.accessibleLevel = 3;
+        saveData();
+        checkGameComplete();
+        return true;
+    }
+
+    function updateUI() {
+        levelLabel.innerText = `Уровень ${currentDisplayLevel}`;
+        pointsLabel.innerText = `⭐ ${user.totalPoints} очков`;
+        const curCount = user.levelCorrect[currentDisplayLevel]?.length || 0;
+        const curPoints = curCount * 10;
+        progressValue.innerText = `${curPoints} / 100`;
+        progressFill.style.width = (curPoints / 100) * 100 + '%';
+        updateTheory();
+        const isCompleted = curCount === 10;
+        if (!gameFinished && isCompleted && currentDisplayLevel < 3 && currentDisplayLevel <= user.accessibleLevel) {
+            nextButtonArea.innerHTML = `<button class="next-btn" id="nextLevelBtn">🚀 Перейти на уровень ${currentDisplayLevel+1} →</button>`;
+            document.getElementById('nextLevelBtn')?.addEventListener('click', () => switchToLevel(currentDisplayLevel+1));
+        } else {
+            nextButtonArea.innerHTML = '';
+        }
+        renderNav();
+        renderQuestions();
+    }
+
+    function renderNav() {
+        levelNav.innerHTML = '';
+        for (let lvl = 1; lvl <= 3; lvl++) {
+            const btn = document.createElement('button');
+            btn.innerText = lvl === 1 ? '📖 Уровень 1 · A1' : (lvl === 2 ? '⚡ Уровень 2 · A2' : '🔥 Уровень 3 · B1');
+            btn.classList.add('level-btn');
+            if (lvl === currentDisplayLevel) btn.classList.add('active');
+            if (lvl > user.accessibleLevel) btn.classList.add('locked');
+            btn.onclick = () => { if (lvl <= user.accessibleLevel) switchToLevel(lvl); };
+            levelNav.appendChild(btn);
+        }
+    }
+
+    function switchToLevel(lvl) {
+        if (gameFinished || lvl > user.accessibleLevel) return;
+        currentDisplayLevel = lvl;
+        updateUI();
+        document.querySelectorAll('.level-btn').forEach(btn => {
+            const text = btn.innerText;
+            let btnLevel = text.includes('Уровень 2') ? 2 : (text.includes('Уровень 3') ? 3 : 1);
+            if (btnLevel === lvl) btn.classList.add('active');
+            else btn.classList.remove('active');
+        });
+    }
+
+    function renderQuestions() {
+        const questions = QUESTIONS[currentDisplayLevel];
+        if (!questions) return;
+        contentArea.innerHTML = '';
+        const correctIndices = user.levelCorrect[currentDisplayLevel] || [];
+        questions.forEach((q, idx) => {
+            const already = correctIndices.includes(idx);
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            const qText = document.createElement('div');
+            qText.className = 'question-text';
+            qText.innerText = `${idx+1}. ${q.q}`;
+            card.appendChild(qText);
+            const optsDiv = document.createElement('div');
+            optsDiv.className = 'options';
+            q.opts.forEach(opt => {
+                const btn = document.createElement('div');
+                btn.className = 'option';
+                btn.innerText = opt;
+                if (already) {
+                    btn.classList.add('disabled');
+                    if (opt === q.correct) btn.classList.add('correct-highlight');
+                }
+                btn.onclick = () => {
+                    if (already || gameFinished) return;
+                    if (opt === q.correct) {
+                        const success = awardPoints(currentDisplayLevel, idx);
+                        if (success) {
+                            btn.classList.add('correct-highlight');
+                            const fb = document.createElement('div');
+                            fb.className = 'feedback correct';
+                            fb.innerText = '✅ Правильно! +10 баллов';
+                            card.appendChild(fb);
+                            setTimeout(() => fb.remove(), 1500);
+                            optsDiv.querySelectorAll('.option').forEach(b => {
+                                b.style.pointerEvents = 'none';
+                                b.classList.add('disabled');
+                            });
+                            updateUI();
+                        }
+                    } else {
+                        const fb = document.createElement('div');
+                        fb.className = 'feedback wrong';
+                        fb.innerText = `❌ Неправильно! Правильно: "${q.correct}". Попробуй ещё.`;
+                        card.appendChild(fb);
+                        setTimeout(() => fb.remove(), 1800);
+                        btn.style.background = '#ffcfbf';
+                        setTimeout(() => { btn.style.background = ''; }, 500);
+                    }
+                };
+                optsDiv.appendChild(btn);
+            });
+            card.appendChild(optsDiv);
+            contentArea.appendChild(card);
+        });
+    }
+
+    function resetProgress() {
+        if (confirm('Сбросить весь прогресс?')) {
+            user = { accessibleLevel: 1, totalPoints: 0, levelCorrect: { 1: [], 2: [], 3: [] } };
+            gameFinished = false;
+            saveData();
+            currentDisplayLevel = 1;
+            const winDiv = document.querySelector('.win-overlay');
+            if (winDiv) winDiv.remove();
+            updateUI();
+        }
+    }
+
+    loadData();
+    if (user.levelCorrect[1].length === 10 && user.levelCorrect[2].length === 10 && user.levelCorrect[3].length === 10) {
+        setTimeout(() => showWinCelebration(), 100);
+    }
+    currentDisplayLevel = 1;
+    updateUI();
+    resetBtn.onclick = resetProgress;
+    theoryHeader.onclick = toggleTheory;
+</script>
+</body>
+</html>
